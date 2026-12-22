@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
+ <title>Causal-FLIP</title>
+ <g stroke="#2553e9" stroke-width="2.8" stroke-linecap="round">
+  <path d="M5 17C7 6 16 1 26 5c5 2 8 6 9 12M10 17c2-7 8-10 14-8 4 1 6 4 7 8M15 17c1-3 4-5 7-4 2 1 3 2 4 4"/>
+  <path d="M5 25l-1 3m6-3-3 7m8-7-4 10m9-10c-1 4-2 8-5 12m9-12c0 4-2 8-4 12m9-12c0 4-2 8-3 10m8-10-1 5"/>
+ </g>
+ <path d="M8 21h29" stroke="#f36938" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 3"/>
+</svg>

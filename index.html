@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f9fafc">
+  <meta name="description" content="Causal-FLIP studies how editing a generative model fingerprint affects image provenance. Explore fingerprint injection, source anonymization and source manipulation with an interactive illustration.">
+  <meta name="author" content="Chi Liu, Hui Xu, Sheng Shen, Huajie Chen, Congcong Zhu, Tianqing Zhu, Wanlei Zhou, Youyang Qu, Longxiang Gao">
+  <meta name="citation_title" content="On the Causality of Generative Model Fingerprints: From Source Attribution to Intervention">
+  <meta name="citation_author" content="Chi Liu">
+  <meta name="citation_author" content="Hui Xu">
+  <meta name="citation_author" content="Sheng Shen">
+  <meta name="citation_author" content="Huajie Chen">
+  <meta name="citation_author" content="Congcong Zhu">
+  <meta name="citation_author" content="Tianqing Zhu">
+  <meta name="citation_author" content="Wanlei Zhou">
+  <meta name="citation_author" content="Youyang Qu">
+  <meta name="citation_author" content="Longxiang Gao">
+  <meta name="citation_publication_date" content="2026">
+  <title>Causal-FLIP | Grinlab, City University of Macau</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="demo.js"></script>
+</head>
+<body>
+<a class="skip" href="#demo">Skip to interactive demo</a>
+<header id="overview">
+  <div class="wrap navbar">
+    <div class="mast"><a class="brand" href="#overview"><img src="assets/mark.svg" width="36" height="36" alt="">Grinlab</a>
+      <span>Faculty of Data Science<br>City University of Macau</span></div>
+    <nav aria-label="Main navigation">
+      <a href="#demo">Demo</a><a href="#method">Method</a><a href="#citation">Citation</a>
+      <a href="#overview" id="repository" hidden>GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+</header>
+<main>
+  <section class="wrap hero" aria-labelledby="paper">
+    <div class="identity">
+      <p class="eyebrow"><i></i> Image forensics <span>/</span> AI provenance</p>
+      <p class="name">Causal-<em>FLIP</em></p>
+      <h1 id="paper">On the Causality of Generative Model Fingerprints: <em>From Source Attribution to Intervention</em></h1>
+      <div class="authors"><span>Chi Liu<sup>1</sup></span> <span>Hui Xu<sup>1</sup></span> <span>Sheng Shen<sup>2</sup></span> <span>Huajie Chen<sup>1</sup></span> <span>Congcong Zhu<sup>1</sup></span> <span>Tianqing Zhu<sup>1</sup></span> <span>Wanlei Zhou<sup>1</sup></span> <span>Youyang Qu<sup>3</sup></span> <span>Longxiang Gao<sup>3</sup></span></div>
+      <div class="affiliations">
+        <span><sup>1</sup> City University of Macau</span>
+        <span><sup>2</sup> Torrens University Australia</span>
+        <span><sup>3</sup> Qilu University of Technology (Shandong Academy of Sciences)</span>
+      </div>
+      <div class="actions"><a class="primary" href="#demo">Try the demo <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17M5 13l7 7 7-7"/></svg></a>
+        <button type="button" class="secondary copy" data-copy><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span>Copy BibTeX</span></button>
+      </div>
+    </div>
+    <figure class="emblem" aria-label="Conceptual illustration of a source fingerprint with one band replaced">
+      <div class="gridmark"></div>
+      <img src="assets/fingerprint.svg" width="600" height="600" alt="Blue fingerprint ridges with an orange band displaced across the center.">
+      <svg class="leaders" viewBox="0 0 600 600" aria-hidden="true">
+        <path d="M13 134h95l52 53" stroke="#2553e9"/><circle cx="160" cy="187" r="5.4" fill="#2553e9"/>
+        <path d="M464 312l52 57h77" stroke="#db5324"/><circle cx="464" cy="312" r="5.4" fill="#eb6132"/>
+        <path d="M29 53h16m-8-8v16m511-8h16m-8-8v16M29 544h16m-8-8v16m511-8h16m-8-8v16" stroke="#8196b4"/>
+      </svg>
+      <span class="tag first">Source trace</span><span class="tag last">Target trace</span>
+    </figure>
+  </section>
+  <section id="demo" aria-labelledby="demo-title">
+    <div class="wrap">
+      <div class="section-intro">
+        <div><p class="eyebrow"><i></i> Interactive illustration</p><h2 id="demo-title">Edit the fingerprint</h2></div>
+        <p>Keep the scene fixed and change its source pattern. Switch to the trace view to see what the edit leaves behind.</p>
+      </div>
+      <noscript>Enable JavaScript to use the local illustration. No image is uploaded.</noscript>
+      <div class="lab" id="lab">
+        <aside class="controls" aria-label="Fingerprint controls">
+          <div class="row"><h3>Operation</h3><button id="reset" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6"/></svg> Reset</button></div>
+          <fieldset class="modes" aria-label="Choose an operation">
+            <label><input type="radio" name="mode" value="injection"><span>Injection</span></label>
+            <label><input type="radio" name="mode" value="anonymization"><span>Anonymization</span></label>
+            <label><input type="radio" name="mode" value="manipulation" checked><span>Manipulation</span></label>
+          </fieldset>
+          <p id="mode-description" aria-live="polite"></p>
+          <div class="selection">
+            <label>Input<select id="source" aria-label="Input condition"></select></label>
+            <label>Condition<select id="target" aria-label="Edit condition"></select></label>
+          </div>
+          <div class="row strength"><label for="mix">Edit strength</label><output for="mix" id="amount">100%</output></div>
+          <input type="range" id="mix" min="0" max="100" value="100" step="1">
+        </aside>
+        <div class="viewer">
+          <div class="row toolbar">
+            <fieldset class="switch" aria-label="Select display layer">
+              <label><input type="radio" name="layer" value="scene" checked><span>Image</span></label>
+              <label><input type="radio" name="layer" value="trace"><span>Trace only</span></label>
+            </fieldset>
+            <button type="button" id="scene"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="m3 17 5-6 4 4 3-3 6 6"/><circle cx="16.5" cy="8.5" r="1.25"/></svg><span>Change scene</span></button>
+          </div>
+          <div class="pair">
+            <figure class="sample">
+              <figcaption><span>Input</span><span id="before-tag"></span></figcaption>
+              <canvas id="before" width="576" height="432" role="img" aria-label="Input illustration"></canvas>
+            </figure>
+            <figure class="sample">
+              <figcaption><span>Edited</span><span id="after-tag"></span></figcaption>
+              <canvas id="after" width="576" height="432" role="img" aria-label="Edited illustration"></canvas>
+            </figure>
+          </div>
+          <div class="measure">
+            <h3>Pattern weights <span>in the edited image</span></h3>
+            <div id="meters"><div><b>A</b><meter aria-label="Pattern A" min="0" max="1" value="0"></meter><output>0.00</output></div><div><b>B</b><meter aria-label="Pattern B" min="0" max="1" value="1"></meter><output>1.00</output></div><div><b>C</b><meter aria-label="Pattern C" min="0" max="1" value="0"></meter><output>0.00</output></div><div><b>D</b><meter aria-label="Pattern D" min="0" max="1" value="0"></meter><output>0.00</output></div></div>
+          </div>
+        </div>
+      </div>
+      <p class="lab-note"><strong>How to read this demo</strong> The images and patterns are drawn in your browser. The bars show how much of each pattern is mixed into the illustration. They are not predictions or measurements from a trained model.</p>
+      <details><summary>What does each operation change?</summary>
+        <div class="explain"><p><strong>Injection</strong>Start with a scene that has no added trace and introduce a target pattern.</p>
+        <p><strong>Anonymization</strong>Replace the original pattern with the average of all four. An average can still contain a contribution from the original source.</p>
+        <p><strong>Manipulation</strong>Replace a source pattern with a different reference. A change in attribution does not change the image’s production history.</p></div>
+      </details>
+    </div>
+  </section>
+  <section class="wrap research" id="method" aria-labelledby="method-title">
+    <p class="eyebrow"><i></i> Research question</p>
+    <div class="question"><h2 id="method-title">Can an image point to a model that never made it?</h2>
+    <p>A verifier may assign a new label even when an image retains traces of its original source. Causal-FLIP (Fingerprint Learning and Intervention for Provenance) uses a learned fingerprint both to identify a generator and to control an edit.</p></div>
+    <div class="steps"><article><small>01</small><h3>Read the source</h3><p>A fingerprint encoder looks for patterns shared by images from the same generator. A classifier reads this code to estimate the source. The content encoder represents the scene separately.</p></article><article><small>02</small><h3>Change the condition</h3><p>A conditional flow editor holds the content code and initial noise fixed. A target prototype, a source-balanced centroid or a reference fingerprint determines the intended edit.</p></article><article><small>03</small><h3>Check the evidence</h3><p>An independent verifier tests whether the attribution changes. In a controlled setting, known source patterns also let us measure how much of the original trace remains.</p></article></div>
+    <details><summary>Why compare separated and overlapping frequencies?</summary>
+      <p>In the controlled study, a known source pattern is added to an image. We can then compare the intended change with the difference between two outputs generated from the same content code and initial noise. When the pattern shares frequencies with the image content, replacing the pattern selectively becomes harder. A classifier’s label alone cannot reveal that error.</p>
+    </details>
+  </section>
+  <section id="citation" class="wrap cite" aria-labelledby="citation-title">
+    <div class="row"><h2 id="citation-title">Citation</h2><div class="actions">
+      <a class="download" href="citation.bib" download>Download .bib <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17M5 13l7 7 7-7"/></svg></a>
+      <button type="button" class="secondary copy" data-copy><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span>Copy BibTeX</span></button></div>
+    </div>
+    <pre tabindex="0"><code id="bib">@unpublished{liu2026causalflip,
+  title  = {On the Causality of Generative Model Fingerprints: From Source Attribution to Intervention},
+  author = {Liu, Chi and Xu, Hui and Shen, Sheng and Chen, Huajie and Zhu, Congcong and Zhu, Tianqing and Zhou, Wanlei and Qu, Youyang and Gao, Longxiang},
+  note   = {Research manuscript},
+  year   = {2026}
+}</code></pre>
+  </section>
+</main>
+<footer><div class="wrap">
+  <div class="signature"><a class="brand" href="#overview"><img src="assets/mark.svg" width="36" height="36" alt="">Grinlab</a>
+    <p>Faculty of Data Science, City University of Macau<br><span lang="zh-Hans">澳门城市大学数据科学学院</span></p>
+  </div>
+  <div class="legal"><p>© 2026 The Causal-FLIP authors. All rights reserved.</p><a href="COPYRIGHT.md">Copyright notice</a></div>
+</div></footer>
+<div class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
