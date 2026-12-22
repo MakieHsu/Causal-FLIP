@@ -61,8 +61,20 @@ test("the website, attribution and citation agree",()=>{
   assert.equal(ids.length,new Set(ids).size);
   for(const ref of html.matchAll(/(?:src|href)="([^"]+)"/g)){
     if(ref[1].startsWith("#")) assert.ok(ids.includes(ref[1].slice(1)));
+    else if(ref[1].startsWith("https://")) assert.match(ref[1],/^https:\/\/github\.com\/MakieHsu\/Causal-FLIP\/(tree\/main\/code|blob\/main\/code\/LICENSE)$/);
     else assert.ok(fs.existsSync(path.join(__dirname,"..",ref[1])));
   }
+});
+test("Code opens the research directory and the browser demo stays local",()=>{
+  const html=read("index.html"),readme=read("README.md");
+  assert.match(html,/class="secondary source-link" href="https:\/\/github\.com\/MakieHsu\/Causal-FLIP\/tree\/main\/code">.*Code<\/a>/);
+  assert.doesNotMatch(html,/<(?:link|img|script)\b[^>]*?(?:href|src)="https?:/);
+  assert.ok(readme.includes("[Code](code/)"));
+  for(const file of ["code/README.md","code/LICENSE","code/main.py","code/configs/paper_protocol.yaml","code/train_protocol.py"]){
+    assert.ok(read(file).length>0);
+  }
+  assert.ok(read("COPYRIGHT.md").includes("code/LICENSE"));
+  assert.ok(read("code/LICENSE").includes("Attribution-NonCommercial-ShareAlike 4.0"));
 });
 test("the demo has no upload, analytics, remote assets or inference service",()=>{
   const site=read("index.html")+read("styles.css")+read("demo.js");

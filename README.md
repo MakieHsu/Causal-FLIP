@@ -16,7 +16,7 @@ Corresponding author · Tianqing Zhu
 
 Project page by **Grinlab** · 澳门城市大学数据科学学院
 
-[Interactive illustration](#interactive-illustration) · [Research question](#research-question) · [BibTeX](citation.bib) · [Copyright](COPYRIGHT.md)
+[Code](code/) · [Project page](https://makiehsu.github.io/Causal-FLIP/) · [Interactive illustration](#interactive-illustration) · [BibTeX](citation.bib) · [Copyright](COPYRIGHT.md)
 
 </div>
 
@@ -27,6 +27,12 @@ Can an image lead a verifier to name a generator that never produced it?
 Causal-FLIP (**Fingerprint Learning and Intervention for Provenance**) models a generator's fingerprint as a latent property shared across its outputs. The trace varies from image to image. An encoder estimates a fingerprint code from a single image. The attribution head reads this code, and a conditional flow editor can replace it while keeping the content code and initial noise fixed.
 
 In Table VII, the independently trained verifier FusionDetect assigns a source label to each edited image. Injection and manipulation are evaluated by the target hit rate. Anonymization is evaluated by the original-source exposure rate. These rates describe the edited images alone. A separate controlled study uses known patterns to measure how much of the original trace remains even when the target label is assigned.
+
+## Code
+
+The [Python implementation](code/) includes the fingerprint encoder, conditional flow model, two-stage training and evaluation scripts. The [setup guide](code/README.md) describes the input layout, commands and differences between this research snapshot and the manuscript. Start with the [two-stage configuration](code/configs/paper_protocol.yaml) and [training loop](code/train_protocol.py).
+
+The research code retains its [CC BY-NC-SA 4.0 license](code/LICENSE). The [website notice](COPYRIGHT.md) applies to the project page and interactive illustration.
 
 ## Interactive illustration
 
@@ -42,7 +48,7 @@ Select **Manipulation** and switch to **Trace only**. Move **Edit strength** fro
 
 The browser draws each landscape and mixes four synthetic patterns, A–D. The slider sets the mixture directly. The bars show the chosen weights, and the labels indicate the strongest pattern or a tie. These controls illustrate ideal edits. The learned editor can retain the original trace even when a verifier assigns the target label.
 
-The page runs without a trained generator or verifier and accepts no uploads. Research data, experiment logs, training code, model weights and the manuscript PDF are excluded.
+The illustration runs without a trained generator or verifier and accepts no uploads. The repository excludes research data, experiment logs, model weights and the manuscript PDF.
 
 ## Four security tasks
 
@@ -96,4 +102,4 @@ Grinlab, Faculty of Data Science, City University of Macau<br>
 
 Collaborating institutions include Torrens University Australia and Qilu University of Technology (Shandong Academy of Sciences).
 
-© 2026 The Causal-FLIP authors. All rights reserved. See the [copyright notice](COPYRIGHT.md).
+Project page © 2026 The Causal-FLIP authors. All rights reserved. See the [copyright notice](COPYRIGHT.md) and [research code license](code/LICENSE).

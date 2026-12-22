@@ -1,0 +1,79 @@
+# Two-stage training / evaluation protocol (P0).
+# Undeclared losses (GAN, map decoder, identity L1/perceptual/SSIM, image
+# discriminator) have coefficient 0 and are not used. Stage lengths sum to
+# train.epochs and can be changed together.
+experiment:
+  name: "paper_protocol"
+  save_dir: "./checkpoints/paper_protocol"
+  seed: 0
+
+data:
+  root: "./data"
+  image_size: 224
+  batch_size: 32
+  num_workers: 4
+  use_weighted_sampler: false
+  models: [biggan, glide, progan, real, sd]
+  official_real_filter: true
+  train_ratio: 0.8
+  # After sorting file lists, shuffle within each source using the experiment seed.
+  split_shuffle: true
+
+model:
+  use_map_decoder: false
+  use_spatial_pyramid: true
+  use_freq: true
+  use_ssl: false
+  fp_dim: 128
+  generator_type: flow
+  normalize_content: true
+
+flow:
+  num_timesteps: 1000
+  sample_steps: 20
+  base_ch: 64
+  image_size: 224
+  solver: euler
+
+train:
+  epochs: 50
+  stage1_epochs: 25
+  stage2_epochs: 25
+  lr: 0.0001
+  save_every: 5
+  resume_from: null
+  resume_epoch: null
+  resume_ef_only: false
+  debug_log_every: 0
+  fdr_every: 0
+  # Differentiable Euler steps used only for stage-2 intervention losses.
+  # Official inference / evaluation always uses flow.sample_steps (20) from τ=0 to 1.
+  cf_sample_steps: 4
+  # 40GB A100 OOMs at batch 32 with a 4-step differentiable unroll.
+  # Chunk the backward pass; the optimizer still steps once per full batch
+  # of 32. bf16 autocast is A100-native and does not change the protocol.
+  stage2_micro_batch: 8
+  stage2_amp: bf16
+
+# Kept only so a mistaken flag cannot silently re-enable Fake→Real anonymization.
+# Official stage-2 training ignores this block and uses Table II endpoints.
+cf_train:
+  enabled: false
+
+loss_weights:
+  rec: 0.0
+  gan: 0.0
+  ssim: 0.0
+  perceptual: 0.0
+  map: 0.0
+  cls: 1.0
+  ssl: 0.0
+  crop: 1.0
+  club: 0.1
+  diffusion_eps: 1.0
+  pix: 1.0
+  cf_pix: 1.0
+  cf_cls: 1.0
+  cf_rec: 0.0
+  cf_ssim: 0.0
+  cf_perceptual: 0.0

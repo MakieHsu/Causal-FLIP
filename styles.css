@@ -41,6 +41,7 @@ sup{font:500 .68em/0 var(--mono);color:var(--blue);vertical-align:super}
 .affiliations sup{margin-right:1px}
 .actions{gap:14px;flex-wrap:wrap}
 .identity .actions{margin-top:30px}
+.identity .source-link{color:var(--blue)}
 .primary,.secondary,.download{justify-content:center;gap:10px;font-size:15px;font-weight:500;line-height:1.3}
 .primary,.secondary{border-radius:8px;min-height:46px;padding:0 21px;border:1px solid transparent}
 .primary{background:var(--blue);color:white}
@@ -224,8 +225,15 @@ noscript{display:block;padding-bottom:24px}
 @media(max-width:420px){
  nav{gap:11px;font-size:12px}.navbar{height:61px}.wrap{width:92%}
  .actions{gap:9px}.primary,.secondary{padding:0 12px}
+ .identity .actions{gap:7px}
+ .identity .actions>*{padding-inline:10px;font-size:13px}
+ .identity .copy svg,.identity .primary svg{display:none}
  .controls,.viewer{padding:14px}.modes span{font-size:11.5px;letter-spacing:-.4px}
  .toolbar{gap:4px}.switch span{padding:9px 6px}.toolbar button{gap:4px}
  .toolbar button svg{display:none}
+}
+@media(max-width:350px){
+ .identity .actions>*{font-size:12px;padding-inline:7px}
+ .identity .source-link svg{display:none}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}

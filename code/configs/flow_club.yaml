@@ -1,0 +1,57 @@
+experiment:
+  name: "structural_flow_club"
+  save_dir: "./checkpoints/structural_flow"
+  seed: 42
+
+data:
+  root: "./data"
+  image_size: 224
+  batch_size: 32
+  num_workers: 4
+  use_weighted_sampler: true
+
+model:
+  use_map_decoder: true
+  use_spatial_pyramid: true
+  use_freq: true
+  use_ssl: true
+  fp_dim: 128
+  generator_type: flow
+
+flow:
+  num_timesteps: 1000
+  sample_steps: 20
+  base_ch: 64
+  image_size: 224
+
+train:
+  epochs: 50
+  lr: 0.0001
+  save_every: 5
+  resume_from: null
+  resume_epoch: null
+  resume_ef_only: false
+  debug_log_every: 0
+  fdr_every: 0
+
+cf_train:
+  enabled: true
+  strength_min: 0.003
+  strength_max: 0.02
+  removal_prob: 0.25
+  real_proto_momentum: 0.98
+
+loss_weights:
+  rec: 10.0
+  gan: 1.0
+  ssim: 10.0
+  perceptual: 1.0
+  map: 1.0
+  cls: 1.0
+  ssl: 1.0
+  club: 0.1
+  diffusion_eps: 0.0
+  cf_rec: 2.0
+  cf_ssim: 5.0
+  cf_perceptual: 0.5
+  cf_cls: 2.0

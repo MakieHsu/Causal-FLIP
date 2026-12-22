@@ -1,0 +1,13 @@
+torch>=2.5,<2.10
+torchvision>=0.20,<0.25
+PyYAML
+lpips
+tqdm
+transformers>=4.40,<5
+numpy
+scipy
+scikit-image
+matplotlib
+Pillow
+scikit-learn
+seaborn
