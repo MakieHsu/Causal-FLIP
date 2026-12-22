@@ -38,6 +38,38 @@ Select **Manipulation** and switch to **Trace only**. Move **Edit strength** fro
 
 The browser draws every landscape and texture locally. The bars represent known mixing coefficients in this illustration. The page does not run a trained generator or verifier, accept uploads or send visitor images anywhere. This repository contains the project page and its illustration. Research data, experiment logs, training code, model weights and the paper PDF are excluded.
 
+## Four security tasks
+
+<p align="center"><img src="assets/figure-1.png" width="520" alt="Four security tasks for model fingerprints, shown in Figure 1 of the paper"></p>
+
+**Figure 1.** Attribution reads the fingerprint. Anonymization uses a balanced condition, injection uses a target prototype, and manipulation uses a reference from the target source. The historical source and the verifier's prediction can differ.
+
+The editor takes the same initial noise and content code as the paired reconstruction. Equation (3) changes the fingerprint condition to $z'_f$.
+
+$$
+x^{\mathrm{cf}}=G_\theta(\xi_{\mathrm{obs}},z_c,z'_f).
+$$
+
+### Theoretical analysis
+
+**Content leakage · Eq. (14).** Assume that the content code determines the attribute $C$ and that $I(Z_f;Z_c)\leq\delta$. Attribution error $p_e$ enters the bound on leakage averaged within sources through $\beta(p_e)=h_2(p_e)+p_e\log(K_{\mathrm{cls}}-1)$.
+
+$$
+I(Z_f;C)\leq\delta,\qquad I(Z_f;C\mid S)\leq\delta+\beta(p_e).
+$$
+
+**Attribution stability · Eq. (17).** For a nearest-center classifier with conditionally sub-Gaussian deviations, the bound compares the minimum separation $\Delta$ between source centers with the directional noise scale $\sigma_f$.
+
+$$
+\Pr(\widehat S\ne S)\leq\min\left\{1,(K_{\mathrm{cls}}-1)\exp\left(-\frac{\Delta^2}{8\sigma_f^2}\right)\right\}.
+$$
+
+**Target attribution · Eq. (20).** Let $\epsilon_{\mathrm{ref}}$ bound the distance from the selected code to the target center and $\epsilon_{\mathrm{gen}}$ bound the distance from the recovered fingerprint to the selected code. The following condition suffices for the target to be the unique nearest center.
+
+$$
+\Delta>2(\epsilon_{\mathrm{ref}}+\epsilon_{\mathrm{gen}}).
+$$
+
 ## Citation
 
 ```bibtex

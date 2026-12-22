@@ -68,3 +68,30 @@ test("the demo has no upload, analytics, remote assets or inference service",()=
   const site=read("index.html")+read("styles.css")+read("demo.js");
   assert.doesNotMatch(site,/type="file"|<iframe|fetch\(|XMLHttpRequest|WebSocket|sendBeacon|FormData|localStorage|sessionStorage|https?:\/\/(?!github\.com\/)/i);
 });
+test("the original Figure 1 is the only manuscript illustration in the page",()=>{
+  const html=read("index.html");
+  const image=fs.readFileSync(path.join(__dirname,"..","assets","figure-1.png"));
+  assert.equal(image.readUInt32BE(16),1422);
+  assert.equal(image.readUInt32BE(20),1429);
+  assert.equal(require("node:crypto").createHash("sha256").update(image).digest("hex"),
+    "90f469477a1a4eb001e8362c638cd715ca31c2ac619579e9d3d287d680723dd1");
+  assert.ok(read("README.md").includes('src="assets/figure-1.png"'));
+  assert.equal(html.match(/src="assets\/figure-1\.png"/g).length,2);
+  assert.match(html,/<dialog id="figure-viewer"[\s\S]*?<form method="dialog"[\s\S]*?<\/dialog>/);
+  assert.equal(html.match(/aria-controls="figure-viewer"/g).length,2);
+});
+test("paper equations agree with the method and three propositions",()=>{
+  const html=read("index.html"),readme=read("README.md");
+  const eq=[...html.matchAll(/class="paper-formula" id="eq-(\d+)">([\s\S]*?)<span>\((\d+)\)<\/span>/g)];
+  assert.deepEqual(eq.map(m=>m[1]),["3","14","17","20"]);
+  const symbols=eq.map(([_,id,body,label])=>{
+    assert.equal(id,label);
+    assert.ok(readme.includes("("+id+")"));
+    assert.ok(body.includes("aria-label="));
+    return body.replace(/<[^>]*>|\s/g,"").replace("&gt;",">");
+  });
+  assert.deepEqual(symbols,["xcf=Gθ(ξobs,zc,zf′)","I(Zf;C)≤δ,I(Zf;C∣S)≤δ+β(pe)",
+    "Pr(S^≠S)≤min{1,(Kcls−1)exp(−Δ28σf2)}","Δ>2(ϵref+ϵgen)"]);
+  assert.ok(html.includes("<mfrac><msup><mi>Δ</mi><mn>2</mn></msup><mrow><mn>8</mn><msubsup><mi>σ</mi><mi>f</mi><mn>2</mn></msubsup></mrow></mfrac>"));
+  assert.equal((readme.match(/^\$\$$/gm)||[]).length,8);
+});

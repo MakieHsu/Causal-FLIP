@@ -188,6 +188,13 @@ function start() {
     }
   }
   document.querySelectorAll("[data-copy]").forEach(el=>el.addEventListener("click",copyCitation));
+  const viewer=$("figure-viewer");
+  document.querySelectorAll('[aria-controls="figure-viewer"]').forEach(trigger=>{
+    trigger.addEventListener("click",()=>viewer.showModal());
+  });
+  viewer.addEventListener("click",event=>{
+    if(event.target===viewer) viewer.close();
+  });
   const account=location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i);
   const repo=location.pathname.split("/")[1];
   if(account && repo && /^[a-z0-9._-]+$/i.test(repo) && repo!=="index.html"){

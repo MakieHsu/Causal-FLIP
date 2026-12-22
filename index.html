@@ -121,6 +121,69 @@
     <div class="question"><h2 id="method-title">Can an image point to a model that never made it?</h2>
     <p>A verifier may assign a new label even when an image retains traces of its original source. Causal-FLIP (Fingerprint Learning and Intervention for Provenance) uses a learned fingerprint both to identify a generator and to control an edit.</p></div>
     <div class="steps"><article><small>01</small><h3>Read the source</h3><p>A fingerprint encoder looks for patterns shared by images from the same generator. A classifier reads this code to estimate the source. The content encoder represents the scene separately.</p></article><article><small>02</small><h3>Change the condition</h3><p>A conditional flow editor holds the content code and initial noise fixed. A target prototype, a source-balanced centroid or a reference fingerprint determines the intended edit.</p></article><article><small>03</small><h3>Check the evidence</h3><p>An independent verifier tests whether the attribution changes. In a controlled setting, known source patterns also let us measure how much of the original trace remains.</p></article></div>
+    <section class="paper-notes" id="theory" aria-label="Figure and equations from the paper">
+      <div class="paper-figure">
+        <p class="eyebrow"><i></i> Figure 1 <button class="zoom-link" type="button" aria-haspopup="dialog" aria-controls="figure-viewer">View larger <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6M10 7v6"/></svg></button></p>
+        <h3>Four security tasks</h3>
+        <figure>
+          <button class="expand-figure" type="button" aria-label="Enlarge Figure 1" aria-haspopup="dialog" aria-controls="figure-viewer">
+            <img src="assets/figure-1.png" alt="Four tasks. Attribution reads the source fingerprint. Anonymization uses a balanced condition. Injection uses a target prototype. Manipulation uses a reference from another source." width="1422" height="1429" loading="lazy">
+          </button>
+          <figcaption>In panel (d), <var>s</var> identifies the generator that made the image. The editor uses a reference from <var>t</var> to change the evidence a verifier sees.</figcaption>
+        </figure>
+        <div class="paper-formula" id="eq-3">
+          <math display="block" aria-label="x counterfactual equals G theta of observed initial noise, content code and selected fingerprint code">
+            <msup><mi>x</mi><mtext>cf</mtext></msup><mo>=</mo><msub><mi>G</mi><mi>θ</mi></msub>
+            <mo>(</mo><msub><mi>ξ</mi><mtext>obs</mtext></msub><mo>,</mo><msub><mi>z</mi><mi>c</mi></msub><mo>,</mo><msubsup><mi>z</mi><mi>f</mi><mo>′</mo></msubsup><mo>)</mo>
+          </math><span>(3)</span>
+        </div>
+        <p>The editor <var>G</var><sub>θ</sub> reconstructs the input with its original fingerprint <var>z</var><sub>f</sub>. To produce the edited image <var>x</var><sup>cf</sup>, it substitutes <var>z</var>′<sub>f</sub> while keeping the content code <var>z</var><sub>c</sub>, initial noise <var>ξ</var><sub>obs</sub> and solver fixed. Comparing the two outputs isolates the effect of changing the fingerprint condition.</p>
+      </div>
+      <div class="propositions">
+        <p class="eyebrow"><i></i> Theory</p>
+        <h3>What can a fingerprint tell us?</h3>
+        <article>
+          <h4><span>01</span> Content leakage</h4>
+          <p>How much of the subject can travel with the fingerprint? Suppose the content code <var>Z</var><sub>c</sub> determines the attribute <var>C</var>, and its mutual information with the fingerprint <var>Z</var><sub>f</sub> is at most <var>δ</var>.</p>
+          <div class="paper-formula" id="eq-14">
+            <math display="block" aria-label="I of Z f and C is at most delta">
+              <mi>I</mi><mo>(</mo><msub><mi>Z</mi><mi>f</mi></msub><mo>;</mo><mi>C</mi><mo>)</mo><mo>≤</mo><mi>δ</mi><mo>,</mo>
+            </math>
+            <math display="block" aria-label="I of Z f and C given S is at most delta plus beta of p e">
+              <mi>I</mi><mo>(</mo><msub><mi>Z</mi><mi>f</mi></msub><mo>;</mo><mi>C</mi><mo>∣</mo><mi>S</mi><mo>)</mo><mo>≤</mo><mi>δ</mi><mo>+</mo><mi>β</mi><mo>(</mo><msub><mi>p</mi><mi>e</mi></msub><mo>)</mo>
+            </math><span>(14)</span>
+          </div>
+          <p>The second bound averages leakage within sources. Its extra term depends on the attribution error <var>p</var><sub>e</sub> and the number of source classes.</p>
+        </article>
+        <article>
+          <h4><span>02</span> Attribution stability</h4>
+          <p>Fingerprints vary across images from the same source. For a nearest-center classifier with conditionally sub-Gaussian deviations, the error bound depends on how far apart the source centers are.</p>
+          <div class="paper-formula" id="eq-17">
+            <math display="block" aria-label="Probability of a source error is at most the smaller of one and K classes minus one times the exponential of negative delta squared over eight sigma f squared">
+              <mi mathvariant="normal">Pr</mi><mrow><mo stretchy="false">(</mo><mover accent="true"><mi>S</mi><mo>^</mo></mover><mo>≠</mo><mi>S</mi><mo stretchy="false">)</mo></mrow><mo>≤</mo>
+              <mi mathvariant="normal">min</mi><mo>{</mo><mn>1</mn><mo>,</mo>
+              <mrow><mo stretchy="false">(</mo><msub><mi>K</mi><mtext>cls</mtext></msub><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow>
+              <mi mathvariant="normal">exp</mi><mo>(</mo><mo>−</mo><mfrac><msup><mi>Δ</mi><mn>2</mn></msup><mrow><mn>8</mn><msubsup><mi>σ</mi><mi>f</mi><mn>2</mn></msubsup></mrow></mfrac><mo>)</mo><mo>}</mo>
+            </math><span>(17)</span>
+          </div>
+          <p>For a fixed number of classes, greater minimum separation <var>Δ</var> relative to the noise scale <var>σ</var><sub>f</sub> lowers the exponential term.</p>
+        </article>
+        <article>
+          <h4><span>03</span> Target attribution</h4>
+          <p>Two errors matter in a targeted edit. The selected code can miss the target center by up to <var>ϵ</var><sub>ref</sub>. The fingerprint recovered from the edited image can miss the selected code by up to <var>ϵ</var><sub>gen</sub>.</p>
+          <div class="paper-formula" id="eq-20">
+            <math display="block" aria-label="Delta is greater than twice the sum of the reference and generation error bounds">
+              <mi>Δ</mi><mo>&gt;</mo><mn>2</mn><mo>(</mo><msub><mi>ϵ</mi><mtext>ref</mtext></msub><mo>+</mo><msub><mi>ϵ</mi><mtext>gen</mtext></msub><mo>)</mo>
+            </math><span>(20)</span>
+          </div>
+          <p>Under this sufficient condition, the target is the unique nearest center. Anonymization has no target center, so its evaluation tracks how often the verifier still identifies the original source.</p>
+        </article>
+      </div>
+      <dialog id="figure-viewer" aria-labelledby="figure-title">
+        <form method="dialog" class="row"><strong id="figure-title">Figure 1 · Four security tasks</strong><button type="submit" autofocus>Close</button></form>
+        <img src="assets/figure-1.png" width="1422" height="1429" loading="lazy" alt="Source attribution, source anonymization, fingerprint injection and source manipulation.">
+      </dialog>
+    </section>
     <details><summary>Why compare separated and overlapping frequencies?</summary>
       <p>In the controlled study, a known source pattern is added to an image. We can then compare the intended change with the difference between two outputs generated from the same content code and initial noise. When the pattern shares frequencies with the image content, replacing the pattern selectively becomes harder. A classifier’s label alone cannot reveal that error.</p>
     </details>
