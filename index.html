@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f9fafc">
-  <meta name="description" content="Causal-FLIP studies how editing a generative model fingerprint affects image provenance. Explore fingerprint injection, source anonymization and source manipulation with an interactive illustration.">
+  <meta name="description" content="Causal-FLIP studies how editing a generative model fingerprint affects source attribution. Explore fingerprint injection, source anonymization and source manipulation with an interactive illustration.">
   <meta name="author" content="Chi Liu, Hui Xu, Sheng Shen, Huajie Chen, Congcong Zhu, Tianqing Zhu, Wanlei Zhou, Youyang Qu, Longxiang Gao">
   <meta name="citation_title" content="On the Causality of Generative Model Fingerprints: From Source Attribution to Intervention">
   <meta name="citation_author" content="Chi Liu">
@@ -16,7 +16,7 @@
   <meta name="citation_author" content="Wanlei Zhou">
   <meta name="citation_author" content="Youyang Qu">
   <meta name="citation_author" content="Longxiang Gao">
-  <meta name="citation_publication_date" content="2026">
+  <meta name="citation_date" content="2026">
   <title>Causal-FLIP | Grinlab, City University of Macau</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
@@ -42,9 +42,10 @@
       <h1 id="paper">On the Causality of Generative Model Fingerprints: <em>From Source Attribution to Intervention</em></h1>
       <div class="authors"><span>Chi Liu<sup>1</sup></span> <span>Hui Xu<sup>1</sup></span> <span>Sheng Shen<sup>2</sup></span> <span>Huajie Chen<sup>1</sup></span> <span>Congcong Zhu<sup>1</sup></span> <span>Tianqing Zhu<sup>1</sup></span> <span>Wanlei Zhou<sup>1</sup></span> <span>Youyang Qu<sup>3</sup></span> <span>Longxiang Gao<sup>3</sup></span></div>
       <div class="affiliations">
-        <span><sup>1</sup> City University of Macau</span>
+        <span><sup>1</sup> Faculty of Data Science, City University of Macau</span>
         <span><sup>2</sup> Torrens University Australia</span>
         <span><sup>3</sup> Qilu University of Technology (Shandong Academy of Sciences)</span>
+        <span>Corresponding author · Tianqing Zhu</span>
       </div>
       <div class="actions"><a class="primary" href="#demo">Try the demo <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17M5 13l7 7 7-7"/></svg></a>
         <button type="button" class="secondary copy" data-copy><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span>Copy BibTeX</span></button>
@@ -65,7 +66,7 @@
     <div class="wrap">
       <div class="section-intro">
         <div><p class="eyebrow"><i></i> Interactive illustration</p><h2 id="demo-title">Edit the fingerprint</h2></div>
-        <p>Keep the scene fixed and change its source pattern. Switch to the trace view to see what the edit leaves behind.</p>
+        <p>Explore an ideal edit with synthetic patterns. Keep the scene fixed and switch to the trace view to see how the patterns mix.</p>
       </div>
       <noscript>Enable JavaScript to use the local illustration. No image is uploaded.</noscript>
       <div class="lab" id="lab">
@@ -108,11 +109,11 @@
           </div>
         </div>
       </div>
-      <p class="lab-note"><strong>How to read this demo</strong> The images and patterns are drawn in your browser. The bars show how much of each pattern is mixed into the illustration. They are not predictions or measurements from a trained model.</p>
-      <details><summary>What does each operation change?</summary>
-        <div class="explain"><p><strong>Injection</strong>Start with a scene that has no added trace and introduce a target pattern.</p>
-        <p><strong>Anonymization</strong>Replace the original pattern with the average of all four. An average can still contain a contribution from the original source.</p>
-        <p><strong>Manipulation</strong>Replace a source pattern with a different reference. A change in attribution does not change the image’s production history.</p></div>
+      <p class="lab-note"><strong>How to read this demo</strong> The images and patterns are drawn in your browser. The slider sets the mixture directly. Bars show the weights and labels indicate the strongest pattern or a tie. The demo runs without a trained model or verifier. In the paper, an edit can retain the original trace even when a verifier assigns the target label.</p>
+      <details><summary>How does the paper define each operation?</summary>
+        <div class="explain"><p><strong>Fingerprint injection</strong>The editor pairs the content code of a real image with the target generator’s prototype, estimated from its training images.</p>
+        <p><strong>Source anonymization</strong>For a synthetic image, the editor uses the equally weighted mean of the enrolled synthetic source prototypes. The real-image class is excluded.</p>
+        <p><strong>Source manipulation</strong>The editor retains the synthetic input’s content code and uses the fingerprint encoded from a reference image produced by a different generator.</p></div>
       </details>
     </div>
   </section>
@@ -120,7 +121,11 @@
     <p class="eyebrow"><i></i> Research question</p>
     <div class="question"><h2 id="method-title">Can an image point to a model that never made it?</h2>
     <p>A verifier may assign a new label even when an image retains traces of its original source. Causal-FLIP (Fingerprint Learning and Intervention for Provenance) uses a learned fingerprint both to identify a generator and to control an edit.</p></div>
-    <div class="steps"><article><small>01</small><h3>Read the source</h3><p>A fingerprint encoder looks for patterns shared by images from the same generator. A classifier reads this code to estimate the source. The content encoder represents the scene separately.</p></article><article><small>02</small><h3>Change the condition</h3><p>A conditional flow editor holds the content code and initial noise fixed. A target prototype, a source-balanced centroid or a reference fingerprint determines the intended edit.</p></article><article><small>03</small><h3>Check the evidence</h3><p>An independent verifier tests whether the attribution changes. In a controlled setting, known source patterns also let us measure how much of the original trace remains.</p></article></div>
+    <div class="steps">
+      <article><small>01</small><h3>Read the source</h3><p>A generator’s latent fingerprint leaves a trace that varies across images. An encoder estimates a fingerprint code from one image. A classifier uses this code to identify the source.</p></article>
+      <article><small>02</small><h3>Change the condition</h3><p>A conditional flow editor holds the content code and initial noise fixed. A target prototype, a source-balanced centroid or a reference fingerprint determines the intended edit.</p></article>
+      <article><small>03</small><h3>Check the evidence</h3><p>In Table VII, the independently trained verifier FusionDetect labels each edited image. We report the target hit rate for injection and manipulation, and the original-source exposure rate for anonymization.</p></article>
+    </div>
     <section class="paper-notes" id="theory" aria-label="Figure and equations from the paper">
       <div class="paper-figure">
         <p class="eyebrow"><i></i> Figure 1 <button class="zoom-link" type="button" aria-haspopup="dialog" aria-controls="figure-viewer">View larger <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6M10 7v6"/></svg></button></p>
@@ -144,7 +149,7 @@
         <h3>What can a fingerprint tell us?</h3>
         <article>
           <h4><span>01</span> Content leakage</h4>
-          <p>How much of the subject can travel with the fingerprint? Suppose the content code <var>Z</var><sub>c</sub> determines the attribute <var>C</var>, and its mutual information with the fingerprint <var>Z</var><sub>f</sub> is at most <var>δ</var>.</p>
+          <p>Suppose the content code <var>Z</var><sub>c</sub> determines the attribute <var>C</var>. If the mutual information between the fingerprint code <var>Z</var><sub>f</sub> and the content code <var>Z</var><sub>c</sub> is at most <var>δ</var>, how much can the fingerprint reveal about <var>C</var>?</p>
           <div class="paper-formula" id="eq-14">
             <math display="block" aria-label="I of Z f and C is at most delta">
               <mi>I</mi><mo>(</mo><msub><mi>Z</mi><mi>f</mi></msub><mo>;</mo><mi>C</mi><mo>)</mo><mo>≤</mo><mi>δ</mi><mo>,</mo>
@@ -153,11 +158,11 @@
               <mi>I</mi><mo>(</mo><msub><mi>Z</mi><mi>f</mi></msub><mo>;</mo><mi>C</mi><mo>∣</mo><mi>S</mi><mo>)</mo><mo>≤</mo><mi>δ</mi><mo>+</mo><mi>β</mi><mo>(</mo><msub><mi>p</mi><mi>e</mi></msub><mo>)</mo>
             </math><span>(14)</span>
           </div>
-          <p>The second bound averages leakage within sources. Its extra term depends on the attribution error <var>p</var><sub>e</sub> and the number of source classes.</p>
+          <p>The second bound averages leakage within sources. Its extra term depends on the error rate <var>p</var><sub>e</sub> of a fixed attribution rule and the number of source classes.</p>
         </article>
         <article>
           <h4><span>02</span> Attribution stability</h4>
-          <p>Fingerprints vary across images from the same source. For a nearest-center classifier with conditionally sub-Gaussian deviations, the error bound depends on how far apart the source centers are.</p>
+          <p>Proposition 2 considers a rule that assigns each code to the nearest population mean. Under the conditional sub-Gaussian assumption in Eq. (16), the bound depends on the minimum Euclidean distance <var>Δ</var> between these means.</p>
           <div class="paper-formula" id="eq-17">
             <math display="block" aria-label="Probability of a source error is at most the smaller of one and K classes minus one times the exponential of negative delta squared over eight sigma f squared">
               <mi mathvariant="normal">Pr</mi><mrow><mo stretchy="false">(</mo><mover accent="true"><mi>S</mi><mo>^</mo></mover><mo>≠</mo><mi>S</mi><mo stretchy="false">)</mo></mrow><mo>≤</mo>
@@ -176,7 +181,7 @@
               <mi>Δ</mi><mo>&gt;</mo><mn>2</mn><mo>(</mo><msub><mi>ϵ</mi><mtext>ref</mtext></msub><mo>+</mo><msub><mi>ϵ</mi><mtext>gen</mtext></msub><mo>)</mo>
             </math><span>(20)</span>
           </div>
-          <p>Under this sufficient condition, the target is the unique nearest center. Anonymization has no target center, so its evaluation tracks how often the verifier still identifies the original source.</p>
+          <p>Under the same nearest-center rule, this condition makes the target the unique nearest population mean. A target label alone cannot establish recovery of the reference fingerprint. Anonymization has no target center.</p>
         </article>
       </div>
       <dialog id="figure-viewer" aria-labelledby="figure-title">
@@ -185,7 +190,7 @@
       </dialog>
     </section>
     <details><summary>Why compare separated and overlapping frequencies?</summary>
-      <p>In the controlled study, a known source pattern is added to an image. We can then compare the intended change with the difference between two outputs generated from the same content code and initial noise. When the pattern shares frequencies with the image content, replacing the pattern selectively becomes harder. A classifier’s label alone cannot reveal that error.</p>
+      <p>In Table V, a controlled variant of Causal-FLIP is trained with paired synthetic targets. For each input, we compare the intended pattern replacement with the difference between two outputs that share the same content code, initial noise and solver. When the frequency bands overlap, the edit error approaches the no-edit baseline. A classifier’s label alone cannot reveal that error.</p>
     </details>
   </section>
   <section id="citation" class="wrap cite" aria-labelledby="citation-title">

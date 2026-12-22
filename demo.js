@@ -144,7 +144,7 @@ function start() {
     $("mode-description").textContent=descriptions[mode];
     const targets=patterns.filter(p=>mode!=="manipulation" || p!==source);
     if(!targets.includes(target)) target=targets[0];
-    if(mode==="injection") options(src,["Unmarked"],"Unmarked");
+    if(mode==="injection") options(src,["No pattern"],"No pattern");
     else options(src,patterns,source);
     if(mode==="anonymization") options(dst,["Balanced"],"Balanced");
     else options(dst,targets,target);

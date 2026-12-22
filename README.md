@@ -6,11 +6,15 @@
 
 **On the Causality of Generative Model Fingerprints: From Source Attribution to Intervention**
 
-Chi Liu · Hui Xu · Sheng Shen · Huajie Chen · Congcong Zhu<br>
-Tianqing Zhu · Wanlei Zhou · Youyang Qu · Longxiang Gao
+Chi Liu<sup>1</sup> · Hui Xu<sup>1</sup> · Sheng Shen<sup>2</sup> · Huajie Chen<sup>1</sup> · Congcong Zhu<sup>1</sup><br>
+Tianqing Zhu<sup>1</sup> · Wanlei Zhou<sup>1</sup> · Youyang Qu<sup>3</sup> · Longxiang Gao<sup>3</sup>
 
-**Grinlab** · Faculty of Data Science, City University of Macau<br>
-澳门城市大学数据科学学院
+<sup>1</sup> Faculty of Data Science, City University of Macau<br>
+<sup>2</sup> Torrens University Australia<br>
+<sup>3</sup> Qilu University of Technology (Shandong Academy of Sciences)<br>
+Corresponding author · Tianqing Zhu
+
+Project page by **Grinlab** · 澳门城市大学数据科学学院
 
 [Interactive illustration](#interactive-illustration) · [Research question](#research-question) · [BibTeX](citation.bib) · [Copyright](COPYRIGHT.md)
 
@@ -20,23 +24,25 @@ Tianqing Zhu · Wanlei Zhou · Youyang Qu · Longxiang Gao
 
 Can an image lead a verifier to name a generator that never produced it?
 
-Causal-FLIP stands for **Fingerprint Learning and Intervention for Provenance**. An encoder reads recurring source traces for attribution. A conditional flow editor changes the fingerprint condition while keeping the content code and initial noise fixed. A second verifier tests how the edit affects attribution.
+Causal-FLIP (**Fingerprint Learning and Intervention for Provenance**) models a generator's fingerprint as a latent property shared across its outputs. The trace varies from image to image. An encoder estimates a fingerprint code from a single image. The attribution head reads this code, and a conditional flow editor can replace it while keeping the content code and initial noise fixed.
 
-A new source label can coexist with traces of the original generator. This distinction motivates a controlled study in which the intended change is known and the residual pattern can be examined directly.
+In Table VII, the independently trained verifier FusionDetect assigns a source label to each edited image. Injection and manipulation are evaluated by the target hit rate. Anonymization is evaluated by the original-source exposure rate. These rates describe the edited images alone. A separate controlled study uses known patterns to measure how much of the original trace remains even when the target label is assigned.
 
 ## Interactive illustration
 
 Open [`index.html`](index.html) in a browser from a local copy of this repository. The page runs offline. No installation or account is required.
 
-| Operation | Starting point | At full strength |
+| Operation | Fingerprint condition in the paper (Table II) | Illustration at full strength |
 | --- | --- | --- |
-| Fingerprint injection | An unmarked scene | A selected pattern appears. |
-| Source anonymization | A scene with a source pattern | All four patterns contribute equally. |
-| Source manipulation | A scene with a source pattern | A different reference pattern replaces the original. |
+| Fingerprint injection | Pair a real image's content code with the target generator's training-set prototype. | A selected pattern appears in a scene with no added pattern. |
+| Source anonymization | Pair a synthetic input's content code with the equally weighted mean of the enrolled synthetic source prototypes. The real-image class is excluded. | All four illustrative patterns contribute equally. |
+| Source manipulation | Pair a synthetic input's content code with the fingerprint encoded from a reference image by a different generator. | The reference pattern replaces the original in the illustration. |
 
 Select **Manipulation** and switch to **Trace only**. Move **Edit strength** from minimum to maximum to compare the original and target patterns. Then select **Anonymization** to see how a balanced mixture can retain a contribution from the original pattern.
 
-The browser draws every landscape and texture locally. The bars represent known mixing coefficients in this illustration. The page does not run a trained generator or verifier, accept uploads or send visitor images anywhere. This repository contains the project page and its illustration. Research data, experiment logs, training code, model weights and the paper PDF are excluded.
+The browser draws each landscape and mixes four synthetic patterns, A–D. The slider sets the mixture directly. The bars show the chosen weights, and the labels indicate the strongest pattern or a tie. These controls illustrate ideal edits. The learned editor can retain the original trace even when a verifier assigns the target label.
+
+The page runs without a trained generator or verifier and accepts no uploads. Research data, experiment logs, training code, model weights and the manuscript PDF are excluded.
 
 ## Four security tasks
 
@@ -52,23 +58,25 @@ $$
 
 ### Theoretical analysis
 
-**Content leakage · Eq. (14).** Assume that the content code determines the attribute $C$ and that $I(Z_f;Z_c)\leq\delta$. Attribution error $p_e$ enters the bound on leakage averaged within sources through $\beta(p_e)=h_2(p_e)+p_e\log(K_{\mathrm{cls}}-1)$.
+**Content leakage · Eq. (14).** Assume that the content code determines the attribute $C$ and that $I(Z_f;Z_c)\leq\delta$. For a fixed attribution rule with at least two source classes, its error rate $p_e$ enters the bound on leakage averaged within sources through $\beta(p_e)=h_2(p_e)+p_e\log(K_{\mathrm{cls}}-1)$.
 
 $$
 I(Z_f;C)\leq\delta,\qquad I(Z_f;C\mid S)\leq\delta+\beta(p_e).
 $$
 
-**Attribution stability · Eq. (17).** For a nearest-center classifier with conditionally sub-Gaussian deviations, the bound compares the minimum separation $\Delta$ between source centers with the directional noise scale $\sigma_f$.
+**Attribution stability · Eq. (17).** Proposition 2 considers a rule that assigns each code to the nearest population mean. Under the conditional sub-Gaussian assumption in Eq. (16), the bound compares the minimum Euclidean distance $\Delta$ between these means with the directional noise scale $\sigma_f$.
 
 $$
 \Pr(\widehat S\ne S)\leq\min\left\lbrace 1,(K_{\mathrm{cls}}-1)\exp\left(-\frac{\Delta^2}{8\sigma_f^2}\right)\right\rbrace.
 $$
 
-**Target attribution · Eq. (20).** Let $\epsilon_{\mathrm{ref}}$ bound the distance from the selected code to the target center and $\epsilon_{\mathrm{gen}}$ bound the distance from the recovered fingerprint to the selected code. The following condition suffices for the target to be the unique nearest center.
+**Target attribution · Eq. (20).** Under the same nearest-center rule, let $\epsilon_{\mathrm{ref}}$ bound the distance from the selected code to the target population mean and $\epsilon_{\mathrm{gen}}$ bound the distance from the recovered fingerprint to the selected code. The following condition suffices for the target to be the unique nearest center.
 
 $$
 \Delta>2(\epsilon_{\mathrm{ref}}+\epsilon_{\mathrm{gen}}).
 $$
+
+The converse need not hold. A target decision alone cannot establish that the editor recovered a particular reference fingerprint.
 
 ## Citation
 

@@ -68,6 +68,35 @@ test("the demo has no upload, analytics, remote assets or inference service",()=
   const site=read("index.html")+read("styles.css")+read("demo.js");
   assert.doesNotMatch(site,/type="file"|<iframe|fetch\(|XMLHttpRequest|WebSocket|sendBeacon|FormData|localStorage|sessionStorage|https?:\/\/(?!github\.com\/)/i);
 });
+test("the byline, institutional markers and correspondence match the manuscript",()=>{
+  const html=read("index.html"), readme=read("README.md");
+  const names=Array.from(html.matchAll(/name="citation_author" content="([^"]+)"/g),m=>m[1]);
+  const institutions=[1,1,2,1,1,1,1,3,3];
+  for(const text of [readme,html]){
+    const offsets=names.map((name,i)=>text.indexOf(name+"<sup>"+institutions[i]+"</sup>"));
+    assert.ok(offsets.every((offset,i)=>offset>=0 && (i===0 || offsets[i-1]<offset)));
+    for(const line of ["<sup>1</sup> Faculty of Data Science, City University of Macau",
+      "<sup>2</sup> Torrens University Australia",
+      "<sup>3</sup> Qilu University of Technology (Shandong Academy of Sciences)",
+      "Corresponding author · Tianqing Zhu"]) assert.ok(text.includes(line));
+    assert.ok(text.includes("@unpublished{liu2026causalflip"));
+  }
+});
+test("the verifier description and synthetic illustration distinguish their measurements",()=>{
+  for(const text of [read("index.html"),read("README.md")]){
+    assert.match(text,/Table VII, the independently trained verifier FusionDetect [^.]+each edited image\./);
+    assert.match(text,/target hit rate/);
+    assert.match(text,/original-source exposure rate/);
+    assert.match(text,/real-image class is excluded/);
+    assert.match(text,/slider sets the mixture directly/);
+    assert.match(text,/strongest pattern or a tie/);
+    assert.match(text,/nearest population mean/);
+    assert.match(text,/target (?:decision|label) alone cannot establish/i);
+  }
+  const {edited}=blend("manipulation","A","B",.65);
+  assert.equal(readout(edited),"Pattern B");
+  assert.ok(edited[0]>0);
+});
 test("the original Figure 1 is the only manuscript illustration in the page",()=>{
   const html=read("index.html");
   const image=fs.readFileSync(path.join(__dirname,"..","assets","figure-1.png"));
