@@ -61,7 +61,7 @@ $$
 **Attribution stability · Eq. (17).** For a nearest-center classifier with conditionally sub-Gaussian deviations, the bound compares the minimum separation $\Delta$ between source centers with the directional noise scale $\sigma_f$.
 
 $$
-\Pr(\widehat S\ne S)\leq\min\left\{1,(K_{\mathrm{cls}}-1)\exp\left(-\frac{\Delta^2}{8\sigma_f^2}\right)\right\}.
+\Pr(\widehat S\ne S)\leq\min\left\lbrace 1,(K_{\mathrm{cls}}-1)\exp\left(-\frac{\Delta^2}{8\sigma_f^2}\right)\right\rbrace.
 $$
 
 **Target attribution · Eq. (20).** Let $\epsilon_{\mathrm{ref}}$ bound the distance from the selected code to the target center and $\epsilon_{\mathrm{gen}}$ bound the distance from the recovered fingerprint to the selected code. The following condition suffices for the target to be the unique nearest center.

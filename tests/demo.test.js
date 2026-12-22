@@ -95,3 +95,13 @@ test("paper equations agree with the method and three propositions",()=>{
   assert.ok(html.includes("<mfrac><msup><mi>Δ</mi><mn>2</mn></msup><mrow><mn>8</mn><msubsup><mi>σ</mi><mi>f</mi><mn>2</mn></msubsup></mrow></mfrac>"));
   assert.equal((readme.match(/^\$\$$/gm)||[]).length,8);
 });
+
+test("README equation delimiters survive GitHub Markdown processing",()=>{
+  const blocks=[...read("README.md").matchAll(/\$\$\n([\s\S]+?)\n\$\$/g)].map(m=>m[1]);
+  assert.equal(blocks.length,4);
+  // Markdown consumes backslashes before literal braces before the math renderer runs.
+  const parsed=blocks.map(tex=>tex.replace(/\\([{}])/g,"$1"));
+  for(const tex of parsed) assert.doesNotMatch(tex,/\\(?:left|right)\s*[{}]/);
+  assert.ok(parsed[2].includes("\\min\\left\\lbrace 1,"));
+  assert.ok(parsed[2].endsWith("\\right)\\right\\rbrace."));
+});
